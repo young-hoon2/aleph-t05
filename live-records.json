@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "reading": {
+        "signal_id": "seoul-temperature-2m",
+        "normalized_value": 9.7,
+        "unit": "°C",
+        "source_name": "Open-Meteo (서울 2m 현재 기온 모델값)",
+        "source_url": "https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m&temperature_unit=celsius&timezone=GMT&timeformat=unixtime",
+        "source_time": "2026-12-07T07:15:00.000Z",
+        "fetched_at": "2026-12-07T07:15:24.723Z",
+        "record_timezone": "Asia/Seoul",
+        "record_date": "2026-12-07"
+      },
+      "raw_response": {
+        "latitude": 37.55,
+        "longitude": 127,
+        "generationtime_ms": 0.024437904357910156,
+        "utc_offset_seconds": 0,
+        "timezone": "GMT",
+        "timezone_abbreviation": "GMT",
+        "elevation": 34,
+        "current_units": {
+          "time": "unixtime",
+          "interval": "seconds",
+          "temperature_2m": "°C"
+        },
+        "current": {
+          "time": 1796627700,
+          "interval": 900,
+          "temperature_2m": 9.7
+        }
+      }
+    },
+    {
+      "reading": {
+        "signal_id": "seoul-temperature-2m",
+        "normalized_value": 6.6,
+        "unit": "°C",
+        "source_name": "Open-Meteo (서울 2m 현재 기온 모델값)",
+        "source_url": "https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m&temperature_unit=celsius&timezone=GMT&timeformat=unixtime",
+        "source_time": "2026-12-07T23:45:00.000Z",
+        "fetched_at": "2026-12-07T23:47:37.417Z",
+        "record_timezone": "Asia/Seoul",
+        "record_date": "2026-12-08"
+      },
+      "raw_response": {
+        "latitude": 37.55,
+        "longitude": 127,
+        "generationtime_ms": 0.025153160095214844,
+        "utc_offset_seconds": 0,
+        "timezone": "GMT",
+        "timezone_abbreviation": "GMT",
+        "elevation": 34,
+        "current_units": {
+          "time": "unixtime",
+          "interval": "seconds",
+          "temperature_2m": "°C"
+        },
+        "current": {
+          "time": 1796687100,
+          "interval": 900,
+          "temperature_2m": 6.6
+        }
+      }
+    }
+  ]
+}

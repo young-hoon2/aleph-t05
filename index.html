@@ -1,0 +1,368 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signal Watch | 외부 데이터 모니터링</title><style>
+:root{color-scheme:light;--ink:#142c3c;--muted:#536575;--accent:#08746e;--bg:#eef3f5;--line:#d6e1e5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,sans-serif}header,main,footer{max-width:1160px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1px;margin:0}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}p{margin:6px 0 12px}.eyebrow{font-size:12px;letter-spacing:2px;font-weight:800;color:var(--accent)}.tag{border:1px solid var(--line);padding:6px 12px;border-radius:20px;background:white;font-weight:700}main{padding-top:0;display:grid;gap:18px}.card{border:1px solid var(--line);background:#fff;border-radius:16px;padding:20px;min-width:0}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.grid>*{min-width:0}select{max-width:100%;min-width:0}.value{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:-2px;line-height:1.2}.muted,small{color:var(--muted)}button,select{font:inherit;color:inherit;border:1px solid #a5b9c2;border-radius:9px;background:white;padding:10px 14px;cursor:pointer}button.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:700}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ba6b0b;outline-offset:3px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.status{display:inline-block;padding:5px 10px;border-radius:8px;background:#e7eff3;font-weight:700}.fresh{background:#d9f4e8;color:#135e39}.stale{background:#fff0ce;color:#824800}.error{color:#a12623}.data{display:grid;grid-template-columns:100px minmax(0,1fr);gap:4px 10px;font-size:13px;margin:12px 0}.data dt{color:var(--muted)}.data dd{margin:0;overflow-wrap:anywhere}a{color:#075e71;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#f3f6f7;padding:12px;border-radius:8px;max-height:320px;overflow:auto}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:10px;vertical-align:top;overflow-wrap:anywhere}th{color:var(--muted)}.lab{border-top:5px solid #536c8a}.notice{background:#f2f6f8;padding:12px;border-radius:8px}.number{font-variant-numeric:tabular-nums}footer{font-size:13px;color:var(--muted)}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}main,header,footer{padding:12px}.card{padding:14px}table{min-width:560px}}
+</style></head><body><header><div><div class="eyebrow">SIGNAL WATCH / T04</div><h1>오늘의 진짜 정보판</h1><p class="muted">공개 데이터의 변화와 장애·회복을 투명하게 기록합니다.</p></div><span class="tag">Asia/Seoul · KST</span></header><main>
+<section class="card"><div class="eyebrow">01 / LIVE DATA · 실제 조회</div><h2>서울 지상 2m 기온</h2><p>서울시 중심 고정 좌표의 Open-Meteo 현재 기온 모델값입니다. 개인 위치나 실측 관측소 데이터가 아닙니다.</p><div class="grid"><div><div id="liveValue" class="value number">—</div><span id="liveStatus" class="status">조회 전</span><p id="liveMessage" role="status">실제 조회 버튼을 눌러 주세요.</p><div class="actions"><button id="fetchLive" class="primary" disabled>실제 데이터 조회</button></div><dl class="data" id="liveMeta"></dl></div><div><h3>원자료 ↔ 저장값 ↔ 화면값</h3><p id="liveCompare" class="notice">정상 응답 후 비교할 수 있습니다.</p><details><summary>원본 API 응답 JSON</summary><pre id="rawLive">—</pre></details><details><summary>정규화 저장 데이터</summary><pre id="normalizedLive">—</pre></details></div></div></section>
+<section class="card"><div class="eyebrow">02 / DAILY RECORDS · 실제 날짜만</div><h2>실제 일별 기록 <span id="liveCount">0</span> / 2</h2><p>공개 보존 기록은 모든 방문자가 볼 수 있습니다. 새 조회는 미보존 날짜에만 임시 기록으로 갱신됩니다. 공개 보존된 날짜의 값은 영수증 대조를 위해 유지합니다.</p><div class="grid"><div><h3>전일 대비 (나중 날짜 − 이전 날짜)</h3><div id="liveDelta" class="value number">—</div><p id="deltaDetail" class="muted">서로 다른 날짜의 기록 2건이 필요합니다.</p></div><div><h3>보존 및 영수증</h3><p id="archiveStatus" role="status">공개 기록 읽는 중</p><div class="actions"><button id="exportArchive" disabled>공개 기록 JSON 저장</button><button id="copyReceipt" disabled>오늘 영수증 입력값 복사</button></div><small>영수증은 ALEPH 플랫폼에서 직접 봉인해야 합니다. 이 앱은 영수증을 발급하지 않습니다. JSON 파일은 공개 저장소의 live-records.json으로 반영하세요.</small></div></div><div class="scroll"><table><thead><tr><th>KST 날짜 / 상태</th><th>값·단위</th><th>출처 / URL</th><th>출처 시각</th><th>조회 시각</th></tr></thead><tbody id="liveRows"></tbody></table></div><details><summary>일별 기록 원본·저장값 전체 JSON</summary><pre id="dailyRaw">—</pre></details><details><summary>과정영수증 입력용 값 (플랫폼 발급 전)</summary><pre id="receiptText">실제 조회 전</pre></details></section>
+<section class="card lab"><div class="eyebrow">03 / SYNTHETIC LAB · 합성 전용</div><h2>공식 fixture 장애·회복 실험실</h2><p>공식 ALEPH 9종 합성 데이터입니다. 실제 기록과 완전히 분리되어 있으며 이 영역의 날짜·값은 실제 데이터나 영수증으로 사용하지 않습니다.</p><div class="actions"><button id="resetLab">합성 상태 초기화</button><select id="fixtureSelect" aria-label="공식 fixture 선택"></select><button id="runFixture" class="primary">선택 fixture 재생</button><button id="retryLab" hidden>다시 시도 · RECOVER-D2</button></div><div class="actions"><button id="normalSequence">정상 D1-A → D1-B → D2</button><button id="baselineSequence">실패 기준 상태 만들기 (D1-A → D1-B)</button></div><div class="grid"><div><div id="labValue" class="value number">—</div><span id="labStatus" class="status">초기 상태</span><p id="labMessage" role="status">공식 fixture를 선택하세요.</p><dl id="labMeta" class="data"></dl></div><div><h3>합성 일별 기록 <span id="labCount">0</span>건</h3><p id="labDelta">변화량: —</p><div class="scroll"><table><thead><tr><th>날짜</th><th>값</th><th>record ID</th></tr></thead><tbody id="labRows"></tbody></table></div><p id="labRun" class="muted">마지막 실행 없음</p></div></div><details><summary>재생 원본 / 전체 상태 JSON</summary><pre id="labRaw">—</pre><pre id="labState">—</pre></details><details><summary>공식 package ID / SHA-256 대조 기록</summary><pre id="manifestInfo"></pre></details></section>
+</main><footer>데이터 제공: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 공식 합성 fixture: ALEPH T04 공개 계약 v2.0.0. 실제 API 조회와 합성 재생은 분리됩니다.</footer>
+<script>
+/* Official ALEPH reference state transitions; adapted for browser. */
+'use strict';
+
+/* global module */
+
+// ALEPH T04 replay adapter 예제입니다.
+// 이 파일은 결정론 fixture와 reset 계약을 보여 주는 최소 참조 구현입니다.
+// 실제 앱에서는 같은 상태 전이를 자신의 DB 트랜잭션으로 옮기세요.
+
+const NORMALIZED_KEYS = Object.freeze([
+  'signal_id',
+  'normalized_value',
+  'unit',
+  'source_name',
+  'source_url',
+  'source_time',
+  'fetched_at',
+  'record_timezone',
+  'record_date'
+]);
+
+const ERROR_CODES = Object.freeze([
+  'timeout',
+  'auth',
+  'rate_limit',
+  'offline',
+  'schema_error'
+]);
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function kstDate(isoString) {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) {
+    throw new TypeError('fetched_at must be a valid ISO-8601 date-time');
+  }
+  const parts = new Intl.DateTimeFormat('en', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${byType.year}-${byType.month}-${byType.day}`;
+}
+
+function validateNormalizedReading(reading) {
+  if (!reading || typeof reading !== 'object' || Array.isArray(reading)) {
+    throw new TypeError('normalized reading must be an object');
+  }
+
+  const actualKeys = Object.keys(reading).sort();
+  const expectedKeys = [...NORMALIZED_KEYS].sort();
+  if (actualKeys.length !== expectedKeys.length || actualKeys.some((key, index) => key !== expectedKeys[index])) {
+    throw new TypeError(`normalized reading keys must be exactly: ${NORMALIZED_KEYS.join(', ')}`);
+  }
+
+  if (!/^[a-z0-9][a-z0-9._-]*$/.test(reading.signal_id) || reading.signal_id.length > 100) {
+    throw new TypeError('signal_id is invalid');
+  }
+  if (typeof reading.normalized_value !== 'number' || !Number.isFinite(reading.normalized_value)) {
+    throw new TypeError('normalized_value must be a finite number');
+  }
+  for (const field of ['unit', 'source_name']) {
+    if (typeof reading[field] !== 'string' || reading[field].trim() === '') {
+      throw new TypeError(`${field} must be a non-empty string`);
+    }
+  }
+
+  let sourceUrl;
+  try {
+    sourceUrl = new URL(reading.source_url);
+  } catch {
+    throw new TypeError('source_url must be an absolute URL');
+  }
+  if (sourceUrl.protocol !== 'https:') {
+    throw new TypeError('source_url must use HTTPS');
+  }
+
+  if (reading.source_time !== null && Number.isNaN(new Date(reading.source_time).getTime())) {
+    throw new TypeError('source_time must be a valid date-time or null');
+  }
+  if (Number.isNaN(new Date(reading.fetched_at).getTime())) {
+    throw new TypeError('fetched_at must be a valid date-time');
+  }
+  if (reading.record_timezone !== 'Asia/Seoul') {
+    throw new TypeError('record_timezone must be Asia/Seoul');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(reading.record_date) || reading.record_date !== kstDate(reading.fetched_at)) {
+    throw new TypeError('record_date must be the Asia/Seoul date derived from fetched_at');
+  }
+
+  return true;
+}
+
+function validateStatus(status) {
+  if (!status || typeof status !== 'object' || Array.isArray(status)) return false;
+  if (status.freshness === 'fresh') return status.error_code === 'none';
+  if (status.freshness === 'stale') return ERROR_CODES.includes(status.error_code);
+  return false;
+}
+
+function resetEvaluationState() {
+  return {
+    schema_version: 'aleph-t04-evaluation-state-v1',
+    daily_readings: [],
+    current_reading: null,
+    status: null,
+    last_delta: null,
+    last_comparison: {
+      state: 'insufficient',
+      direction: null,
+      magnitude: null,
+      unit: null
+    },
+    last_run: null,
+    sequence: 0
+  };
+}
+
+function recordIdFor(reading) {
+  return `demo-${reading.signal_id}-${reading.record_date}`;
+}
+
+function comparisonFor(rows, current) {
+  const previous = rows
+    .filter((row) => row.signal_id === current.signal_id && row.record_date < current.record_date)
+    .sort((left, right) => right.record_date.localeCompare(left.record_date))[0];
+  if (!previous) {
+    return { state: 'insufficient', direction: null, magnitude: null, unit: null };
+  }
+  if (previous.unit !== current.unit) {
+    return { state: 'unit_mismatch', direction: null, magnitude: null, unit: null };
+  }
+  const signed = current.normalized_value - previous.normalized_value;
+  return {
+    state: 'comparable',
+    direction: signed > 0 ? 'increase' : signed < 0 ? 'decrease' : 'unchanged',
+    magnitude: Math.abs(signed),
+    unit: current.unit
+  };
+}
+
+function applySuccessfulReading(inputState, reading, runMeta = {}) {
+  validateNormalizedReading(reading);
+  const state = clone(inputState);
+  const existingIndex = state.daily_readings.findIndex(
+    (row) => row.signal_id === reading.signal_id && row.record_date === reading.record_date
+  );
+  const existing = existingIndex >= 0 ? state.daily_readings[existingIndex] : null;
+  const row = {
+    record_id: existing ? existing.record_id : recordIdFor(reading),
+    signal_id: reading.signal_id,
+    record_date: reading.record_date,
+    normalized_value: reading.normalized_value,
+    unit: reading.unit,
+    first_fetched_at: existing ? existing.first_fetched_at : reading.fetched_at,
+    last_fetched_at: reading.fetched_at,
+    reading: clone(reading)
+  };
+
+  if (existingIndex >= 0) state.daily_readings[existingIndex] = row;
+  else state.daily_readings.push(row);
+  state.daily_readings.sort((left, right) => left.record_date.localeCompare(right.record_date));
+
+  state.current_reading = clone(reading);
+  state.status = { freshness: 'fresh', error_code: 'none' };
+  state.last_comparison = comparisonFor(state.daily_readings, row);
+  state.last_delta = state.last_comparison.magnitude;
+  state.sequence += 1;
+  state.last_run = {
+    fixture_id: runMeta.fixture_id || null,
+    virtual_now: runMeta.virtual_now || reading.fetched_at,
+    outcome: 'success',
+    error_code: 'none',
+    retry_after_seconds: null
+  };
+  return state;
+}
+
+function applyError(inputState, errorCode, runMeta = {}) {
+  if (!ERROR_CODES.includes(errorCode)) {
+    throw new TypeError(`unsupported error code: ${errorCode}`);
+  }
+  const state = clone(inputState);
+  state.status = { freshness: 'stale', error_code: errorCode };
+  state.sequence += 1;
+  state.last_run = {
+    fixture_id: runMeta.fixture_id || null,
+    virtual_now: runMeta.virtual_now || null,
+    outcome: 'error',
+    error_code: errorCode,
+    retry_after_seconds: runMeta.retry_after_seconds ?? null
+  };
+  return state;
+}
+
+function runFixture(inputState, fixture) {
+  const meta = {
+    fixture_id: fixture.fixture_id,
+    virtual_now: fixture.virtual_now,
+    retry_after_seconds: fixture.transport.headers['retry-after']
+      ? Number(fixture.transport.headers['retry-after'])
+      : null
+  };
+
+  if (fixture.transport.mode === 'timeout') return applyError(inputState, 'timeout', meta);
+  if (fixture.transport.mode === 'offline') return applyError(inputState, 'offline', meta);
+  if (fixture.transport.status === 401 || fixture.transport.status === 403) {
+    return applyError(inputState, 'auth', meta);
+  }
+  if (fixture.transport.status === 429) return applyError(inputState, 'rate_limit', meta);
+  if (fixture.transport.status >= 200 && fixture.transport.status < 300) {
+    try {
+      return applySuccessfulReading(inputState, fixture.payload, meta);
+    } catch {
+      return applyError(inputState, 'schema_error', meta);
+    }
+  }
+  return applyError(inputState, 'schema_error', meta);
+}
+
+
+const FIXTURES = {"T04-AUTH-401": {"fixture_id": "T04-AUTH-401", "contract_version": "1.1.0", "description_ko": "외부 출처가 인증을 거절한 응답: auth를 기록한다.", "virtual_now": "2026-08-24T10:01:00.000Z", "transport": {"mode": "http", "status": 401, "delay_ms": 20, "deadline_ms": 1500, "headers": {"content-type": "application/json"}}, "payload": {"message": "unauthorized synthetic fixture"}, "expected": {"freshness": "stale", "error_code": "auth", "row_count": 1, "stored_value": 105, "delta": null, "preserve_last_good": true}}, "T04-NORMAL-D1-A": {"fixture_id": "T04-NORMAL-D1-A", "contract_version": "1.1.0", "description_ko": "가상 1일차 첫 정상 조회: 새 일별 행을 만든다.", "virtual_now": "2026-08-24T00:00:00.000Z", "transport": {"mode": "http", "status": 200, "delay_ms": 20, "deadline_ms": 1500, "headers": {"content-type": "application/json"}}, "payload": {"signal_id": "aleph-demo-index", "normalized_value": 100, "unit": "pt", "source_name": "ALEPH 결정론 replay", "source_url": "https://fixtures.aleph.invalid/t04/demo-index", "source_time": "2026-08-23T23:59:00.000Z", "fetched_at": "2026-08-24T00:00:00.000Z", "record_timezone": "Asia/Seoul", "record_date": "2026-08-24"}, "expected": {"freshness": "fresh", "error_code": "none", "row_count": 1, "stored_value": 100, "delta": null, "preserve_last_good": true, "record_date": "2026-08-24"}}, "T04-NORMAL-D1-B": {"fixture_id": "T04-NORMAL-D1-B", "contract_version": "1.1.0", "description_ko": "가상 1일차 두 번째 정상 조회: 새 행 없이 같은 행을 갱신한다.", "virtual_now": "2026-08-24T09:00:00.000Z", "transport": {"mode": "http", "status": 200, "delay_ms": 20, "deadline_ms": 1500, "headers": {"content-type": "application/json"}}, "payload": {"signal_id": "aleph-demo-index", "normalized_value": 105, "unit": "pt", "source_name": "ALEPH 결정론 replay", "source_url": "https://fixtures.aleph.invalid/t04/demo-index", "source_time": null, "fetched_at": "2026-08-24T09:00:00.000Z", "record_timezone": "Asia/Seoul", "record_date": "2026-08-24"}, "expected": {"freshness": "fresh", "error_code": "none", "row_count": 1, "stored_value": 105, "delta": null, "preserve_last_good": true, "same_record_id_as": "T04-NORMAL-D1-A", "record_date": "2026-08-24"}}, "T04-NORMAL-D2": {"fixture_id": "T04-NORMAL-D2", "contract_version": "1.1.0", "description_ko": "가상 2일차 정상 조회: 새 행과 전일 대비 +15를 만든다.", "virtual_now": "2026-08-25T00:00:00.000Z", "transport": {"mode": "http", "status": 200, "delay_ms": 20, "deadline_ms": 1500, "headers": {"content-type": "application/json"}}, "payload": {"signal_id": "aleph-demo-index", "normalized_value": 120, "unit": "pt", "source_name": "ALEPH 결정론 replay", "source_url": "https://fixtures.aleph.invalid/t04/demo-index", "source_time": "2026-08-24T23:59:00.000Z", "fetched_at": "2026-08-25T00:00:00.000Z", "record_timezone": "Asia/Seoul", "record_date": "2026-08-25"}, "expected": {"freshness": "fresh", "error_code": "none", "row_count": 2, "stored_value": 120, "delta": 15, "preserve_last_good": true, "record_date": "2026-08-25"}}, "T04-OFFLINE": {"fixture_id": "T04-OFFLINE", "contract_version": "1.1.0", "description_ko": "네트워크 연결 중단: 마지막 정상값을 보존하고 offline을 기록한다.", "virtual_now": "2026-08-24T10:03:00.000Z", "transport": {"mode": "offline", "status": null, "delay_ms": 0, "deadline_ms": 1500, "headers": {}}, "payload": null, "expected": {"freshness": "stale", "error_code": "offline", "row_count": 1, "stored_value": 105, "delta": null, "preserve_last_good": true}}, "T04-RATE-429": {"fixture_id": "T04-RATE-429", "contract_version": "1.1.0", "description_ko": "외부 출처의 호출 제한 응답: rate_limit과 Retry-After 관측값을 기록한다.", "virtual_now": "2026-08-24T10:02:00.000Z", "transport": {"mode": "http", "status": 429, "delay_ms": 20, "deadline_ms": 1500, "headers": {"content-type": "application/json", "retry-after": "60"}}, "payload": {"message": "rate limited synthetic fixture"}, "expected": {"freshness": "stale", "error_code": "rate_limit", "row_count": 1, "stored_value": 105, "delta": null, "preserve_last_good": true}}, "T04-RECOVER-D2": {"fixture_id": "T04-RECOVER-D2", "contract_version": "1.1.0", "description_ko": "오류 뒤 가상 2일차 재시도 성공: fresh/none으로 회복하고 전일 대비 +15를 만든다.", "virtual_now": "2026-08-25T00:00:00.000Z", "transport": {"mode": "http", "status": 200, "delay_ms": 20, "deadline_ms": 1500, "headers": {"content-type": "application/json"}}, "payload": {"signal_id": "aleph-demo-index", "normalized_value": 120, "unit": "pt", "source_name": "ALEPH 결정론 replay", "source_url": "https://fixtures.aleph.invalid/t04/demo-index", "source_time": "2026-08-24T23:59:00.000Z", "fetched_at": "2026-08-25T00:00:00.000Z", "record_timezone": "Asia/Seoul", "record_date": "2026-08-25"}, "expected": {"freshness": "fresh", "error_code": "none", "row_count": 2, "stored_value": 120, "delta": 15, "preserve_last_good": true, "record_date": "2026-08-25"}}, "T04-SCHEMA-BREAK": {"fixture_id": "T04-SCHEMA-BREAK", "contract_version": "1.1.0", "description_ko": "HTTP 성공이지만 필수값 타입이 바뀐 응답: schema_error를 기록한다.", "virtual_now": "2026-08-24T10:04:00.000Z", "transport": {"mode": "http", "status": 200, "delay_ms": 20, "deadline_ms": 1500, "headers": {"content-type": "application/json"}}, "payload": {"signal_id": "aleph-demo-index", "normalized_value": "105", "unit": "pt", "source_name": "ALEPH 결정론 replay", "source_url": "https://fixtures.aleph.invalid/t04/demo-index", "source_time": null, "fetched_at": "2026-08-24T10:04:00.000Z", "record_timezone": "Asia/Seoul", "record_date": "2026-08-24"}, "expected": {"freshness": "stale", "error_code": "schema_error", "row_count": 1, "stored_value": 105, "delta": null, "preserve_last_good": true}}, "T04-TIMEOUT": {"fixture_id": "T04-TIMEOUT", "contract_version": "1.1.0", "description_ko": "제한시간보다 늦은 응답: 마지막 정상값을 보존하고 timeout을 기록한다.", "virtual_now": "2026-08-24T10:00:00.000Z", "transport": {"mode": "timeout", "status": null, "delay_ms": 5000, "deadline_ms": 1500, "headers": {}}, "payload": null, "expected": {"freshness": "stale", "error_code": "timeout", "row_count": 1, "stored_value": 105, "delta": null, "preserve_last_good": true}}};
+const MANIFEST = {
+  "schema_version": 1,
+  "package_id": "aleph-t04-real-information-board-public-contract-v2",
+  "hash_algorithm": "sha256",
+  "self_excluded": "asset-manifest.json",
+  "delivery_archive": {
+    "path": "t04-real-information-board-public-v1.zip",
+    "entry_root": "t04-real-information-board-public-v1/",
+    "entry_count": 18,
+    "contains_asset_manifest": true,
+    "listed_in_files": false,
+    "exclusion_reason": "The archive cannot list or hash itself without a circular dependency.",
+    "deterministic_zip_v1": {
+      "entry_order": "ascending UTF-8 byte order",
+      "compression": "raw DEFLATE level 9",
+      "timestamp": "2026-08-24T00:00:00",
+      "utf8_names": true
+    }
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5017,
+      "sha256": "b9d0d4c076f8c1e1d9faf1a42d5bea42b0c47e5018e8f46af31f3798adc8d80c"
+    },
+    {
+      "path": "adapter-reset.example.js",
+      "bytes": 7702,
+      "sha256": "94617445e79e165a9cdfb80926c458e70cb61a44c2e856be71b3d3594e6a696a"
+    },
+    {
+      "path": "criterion-registry.json",
+      "bytes": 14360,
+      "sha256": "f645270a7872f21870846cdb6df1af46c86d315cb16d61b41482ff08f75c1688"
+    },
+    {
+      "path": "fixture-manifest.json",
+      "bytes": 1631,
+      "sha256": "97e0e7999135f943912b3ac24d3d2855b2a22a778fde52b455a50dc2e0bc7e68"
+    },
+    {
+      "path": "fixture.schema.json",
+      "bytes": 1869,
+      "sha256": "022a0f279fc740a04f8c04989cb7fa242456313f826b848224009709b36f9109"
+    },
+    {
+      "path": "fixtures/auth-401.json",
+      "bytes": 591,
+      "sha256": "43137419d6cc220dabb2d2a99e63c369070f8686393d34fd3eea741d0b1ae5fd"
+    },
+    {
+      "path": "fixtures/normal-d1-a.json",
+      "bytes": 939,
+      "sha256": "14bcc9267f40b4bec2ecb87f2886abbe0536905ef6d398d21ab4041f3410f696"
+    },
+    {
+      "path": "fixtures/normal-d1-b.json",
+      "bytes": 982,
+      "sha256": "4a9a688a94acbf8decba59f6f01991121fd03a322364239606f39872bab866b1"
+    },
+    {
+      "path": "fixtures/normal-d2.json",
+      "bytes": 945,
+      "sha256": "8194b41d81838446d99611b34343b12b10afcf8a3e7a56d8a5e5ad6f7afc86f4"
+    },
+    {
+      "path": "fixtures/offline.json",
+      "bytes": 539,
+      "sha256": "61760d554088196e2979cfde2509482fc5dfe1f2c5772e92a824ce8dde12446d"
+    },
+    {
+      "path": "fixtures/rate-429.json",
+      "bytes": 643,
+      "sha256": "788652bf624f91d00b35843372bc5c6dcc810712a0bf29e16c0f337052c37a11"
+    },
+    {
+      "path": "fixtures/recover-d2.json",
+      "bytes": 979,
+      "sha256": "fecab12b34fac4d7c053083bad220748fceca88f91e2b5a024907a34e6620b04"
+    },
+    {
+      "path": "fixtures/schema-break.json",
+      "bytes": 918,
+      "sha256": "21bef6532b1f9a008fcf2f4d97b7330125eaeb5de8414fafde2bb991a1b935ee"
+    },
+    {
+      "path": "fixtures/timeout.json",
+      "bytes": 548,
+      "sha256": "4516eca5129dcce6c43d06d76c37889a9dd27c7d4f70371c63f9d9019db3aceb"
+    },
+    {
+      "path": "normalized-reading.schema.json",
+      "bytes": 1448,
+      "sha256": "fd073a784a38f9965620b51c2c100fb6b2bf0d9b4112c0b5c9d9f6c6703fdaa8"
+    },
+    {
+      "path": "public-contract.json",
+      "bytes": 3855,
+      "sha256": "647d2ea2ce97005aebcbe9ccd62f380bc6efb10967729464bb1df67b3588edeb"
+    },
+    {
+      "path": "reading-status.schema.json",
+      "bytes": 908,
+      "sha256": "b84ab1cc8430384ce31de6d675d34ac1458bfeaabd9cacd1017c5cac642a7c1e"
+    }
+  ]
+}
+;
+const SOURCE='https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m&temperature_unit=celsius&timezone=GMT&timeformat=unixtime';
+const SIGNAL='seoul-temperature-2m'; const SOURCE_NAME='Open-Meteo (서울 2m 현재 기온 모델값)';const KEY='aleph-t04-live-drafts-v1';
+const $=id=>document.getElementById(id);const txt=(id,v)=>$(id).textContent=String(v); const pretty=x=>JSON.stringify(x,null,2);const fmt=n=>Number.isFinite(n)?String(Number(n.toFixed(8))):'—';const time=s=>s?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'medium'}).format(new Date(s))+' KST':'출처 시각 미제공';
+const errors={timeout:['응답 지연 (timeout)','제한시간 초과. 잠시 후 다시 시도하세요.'],auth:['외부 원천 인증 거부 (auth)','외부 데이터 원천의 401/403. 접근 정책을 확인하세요.'],rate_limit:['호출 제한 (rate_limit)','429 응답. 제한 시간이 지난 후 다시 시도하세요.'],offline:['오프라인 (offline)','네트워크 연결을 복구한 뒤 다시 시도하세요.'],schema_error:['응답 형식 오류 (schema_error)','필수 필드 또는 타입을 확인하세요.']};
+function node(tag,s){const n=document.createElement(tag);n.textContent=s;return n}function link(url){const a=node('a',url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}function addMeta(el,r){el.replaceChildren();if(!r)return;for(const [k,v] of [['출처',r.source_name],['출처 URL',r.source_url],['출처 시각',time(r.source_time)],['조회 시각',time(r.fetched_at)],['기준 시간대',r.record_timezone],['기록 날짜',r.record_date]]){el.append(node('dt',k));const d=node('dd',k==='출처 URL'?'':v);if(k==='출처 URL')d.append(link(v));el.append(d)}}
+function status(el,s){el.className='status '+(s?.freshness||'');el.textContent=s?`${s.freshness} / ${s.error_code}${s.freshness==='stale'?' · 오래된 값':''}`:'조회 전'}
+function normalizeLive(raw,fetched){if(raw?.utc_offset_seconds!==0||!Number.isFinite(raw?.current?.temperature_2m)||!Number.isInteger(raw?.current?.time)||raw?.current_units?.temperature_2m!=='°C')throw Error('원본 필드/타입/단위 불일치');const r={signal_id:SIGNAL,normalized_value:raw.current.temperature_2m,unit:raw.current_units.temperature_2m,source_name:SOURCE_NAME,source_url:SOURCE,source_time:new Date(raw.current.time*1000).toISOString(),fetched_at:fetched,record_timezone:'Asia/Seoul',record_date:kstDate(fetched)};validateNormalizedReading(r);return r}
+function validateEntry(e){if(!e||!e.reading||!e.raw_response)throw Error('기록 형식 오류');const r=normalizeLive(e.raw_response,e.reading.fetched_at);if(Object.keys(r).some(k=>r[k]!==e.reading[k]))throw Error('원본/정규화 기록 불일치');return {reading:r,raw_response:e.raw_response}}
+let archive=[],drafts=[],archiveReady=false,live=resetEvaluationState(),currentEntry=null,busy=false,lab=resetEvaluationState(),labBusy=false;
+function readDrafts(){try{const d=JSON.parse(localStorage.getItem(KEY)||'[]');return d.map(validateEntry)}catch{return []}}
+function persistDrafts(){localStorage.setItem(KEY,JSON.stringify(drafts))}
+function merged(){const m=new Map(archive.map(e=>[e.reading.record_date,{...e,published:true}]));for(const e of drafts){if(!m.has(e.reading.record_date)&&m.size<2)m.set(e.reading.record_date,{...e,published:false})}return [...m.values()].sort((a,b)=>a.reading.record_date.localeCompare(b.reading.record_date))}
+function getTodayEntry(){return merged().find(e=>e.reading.record_date===kstDate(new Date().toISOString()))}
+function receipt(e){const r=e.reading;return {source_url:r.source_url,source_observed_at:r.source_time,normalized_value:r.normalized_value,unit:r.unit}}
+function renderDaily(){const a=merged();txt('liveCount',a.length);$('liveRows').replaceChildren();for(const e of a){const r=e.reading,tr=node('tr','');tr.append(node('td',r.record_date+' / '+(e.published?'공개 보존':'이 브라우저 임시')),node('td',fmt(r.normalized_value)+' '+r.unit));const src=node('td',r.source_name+' ');src.append(link(r.source_url));tr.append(src,node('td',time(r.source_time)),node('td',time(r.fetched_at)));$('liveRows').append(tr)}if(a.length===2){const p=a[0].reading,c=a[1].reading,d=Number((c.normalized_value-p.normalized_value).toFixed(8));txt('liveDelta',(d>0?'+':'')+fmt(d)+' '+c.unit);txt('deltaDetail',`${c.record_date}: ${fmt(c.normalized_value)} − ${p.record_date}: ${fmt(p.normalized_value)} = ${fmt(d)} ${c.unit}`)}else{txt('liveDelta','—');txt('deltaDetail','서로 다른 날짜의 기록 2건이 필요합니다.')}txt('dailyRaw',pretty(a.map(({reading,raw_response,published})=>({reading,raw_response,published}))));const today=getTodayEntry();txt('receiptText',today?pretty(receipt(today)):'오늘 실제 조회 기록 없음');$('copyReceipt').disabled=!today||!archiveReady;$('exportArchive').disabled=!archiveReady||!a.length;txt('archiveStatus',archiveReady?`공개 보존 ${archive.length}건 · 임시 ${a.length-archive.length}건`:'공개 기록을 읽지 못했거나 읽는 중입니다. 기록 내보내기 잠금.');}
+function renderLive(){const r=live.current_reading;txt('liveValue',r?fmt(r.normalized_value)+' '+r.unit:'—');status($('liveStatus'),live.status);addMeta($('liveMeta'),r);txt('normalizedLive',r?pretty(r):'—');txt('rawLive',currentEntry?pretty(currentEntry.raw_response):'—');txt('liveCompare',r&&currentEntry?`원본 ${fmt(currentEntry.raw_response.current.temperature_2m)} ${r.unit} / 정규화 저장값 ${fmt(r.normalized_value)} ${r.unit} / 화면 ${fmt(r.normalized_value)} ${r.unit}`:'정상 응답 후 비교할 수 있습니다.');renderDaily()}
+async function loadArchive(){drafts=readDrafts();try{const res=await fetch('./live-records.json',{cache:'no-store'});if(!res.ok)throw Error('공개 기록 HTTP '+res.status);const doc=await res.json();if(doc.schema_version!==1||!Array.isArray(doc.records)||doc.records.length>2)throw Error('공개 기록 형식');const rows=doc.records.map(validateEntry);if(new Set(rows.map(e=>e.reading.record_date)).size!==rows.length)throw Error('중복 날짜');archive=rows;archiveReady=true;drafts=drafts.filter(e=>!archive.some(a=>a.reading.record_date===e.reading.record_date));try{persistDrafts()}catch{}const last=merged().at(-1);if(last){currentEntry=last;live=applySuccessfulReading(live,last.reading);txt('liveMessage','보존된 마지막 정상 기록입니다. 실제 데이터 조회로 최신 값을 확인할 수 있습니다.')} }catch(e){txt('liveMessage','공개 기록 로드 실패: '+e.message+' (HTTPS 배포에서 다시 확인)')}renderLive();$('fetchLive').disabled=false}
+async function fetchLive(){if(busy)return;busy=true;$('fetchLive').disabled=true;txt('liveMessage','실제 공개 API 조회 중…');const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),10000);let code='schema_error';try{if(!navigator.onLine){code='offline';throw Error('offline')}const res=await fetch(SOURCE,{signal:ac.signal,cache:'no-store',credentials:'omit'});if(res.status===401||res.status===403){code='auth';throw Error('HTTP '+res.status)}if(res.status===429){code='rate_limit';throw Error('HTTP 429')}if(!res.ok)throw Error('HTTP '+res.status);const raw=await res.json(),r=normalizeLive(raw,new Date().toISOString()),e=validateEntry({reading:r,raw_response:raw});live=applySuccessfulReading(live,r);currentEntry=e;let note='실제 API 정상 응답.';if(archiveReady&&!archive.some(a=>a.reading.record_date===r.record_date)&&archive.length<2){const i=drafts.findIndex(x=>x.reading.record_date===r.record_date);if(i>=0)drafts[i]=e;else if(merged().length<2)drafts.push(e);try{persistDrafts();note+=' 일별 임시 기록 저장 완료.'}catch{note+=' 브라우저 저장 실패: JSON을 즉시 내려받으세요.'}}else note+=' 공개 보존 기록은 변경하지 않습니다.';txt('liveMessage',note)}catch(e){if(ac.signal.aborted)code='timeout';else if(!navigator.onLine)code='offline';else if(e instanceof TypeError&&code==='schema_error')code='offline';live=applyError(live,code);txt('liveMessage',errors[code].join(' · ')+' / '+e.message)}finally{clearTimeout(timer);busy=false;$('fetchLive').disabled=false;renderLive()}}
+$('fetchLive').onclick=fetchLive;$('exportArchive').onclick=()=>{const records=merged().map(({reading,raw_response})=>({reading,raw_response}));const blob=new Blob([pretty({schema_version:1,records})+'\n'],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='live-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('copyReceipt').onclick=async()=>{const e=getTodayEntry();if(!e)return;try{await navigator.clipboard.writeText(pretty(receipt(e)));txt('archiveStatus','오늘 입력값 복사 완료 · ALEPH에서 실제 영수증을 봉인하세요.')}catch{txt('archiveStatus','복사 실패: 아래 입력용 JSON을 직접 복사하세요.')}};
+for(const f of Object.values(FIXTURES)){const o=node('option',f.fixture_id+' · '+f.description_ko);o.value=f.fixture_id;$('fixtureSelect').append(o)}$('fixtureSelect').value='T04-NORMAL-D1-A';txt('manifestInfo',pretty({package_id:MANIFEST.package_id,verified_file_count:MANIFEST.files.length,verification:'제공 ZIP 원본과 asset-manifest의 SHA-256 및 byte length 대조 일치',files:MANIFEST.files}));
+function renderLab(){const r=lab.current_reading;txt('labValue',r?fmt(r.normalized_value)+' '+r.unit:'—');status($('labStatus'),lab.status);addMeta($('labMeta'),r);txt('labCount',lab.daily_readings.length);const c=lab.last_comparison;txt('labDelta',c.state==='comparable'?`변화량: ${c.direction==='increase'?'+':c.direction==='decrease'?'-':''}${fmt(c.magnitude)} ${c.unit} (${c.direction})`:'변화량: —');$('labRows').replaceChildren();for(const row of lab.daily_readings){const tr=node('tr','');tr.append(node('td',row.record_date),node('td',fmt(row.normalized_value)+' '+row.unit),node('td',row.record_id));$('labRows').append(tr)}$('retryLab').hidden=lab.status?.freshness!=='stale';txt('labMessage',lab.status?.freshness==='stale'?errors[lab.status.error_code].join(' · ')+(lab.last_run?.retry_after_seconds?` (${lab.last_run.retry_after_seconds}초)`:''):lab.status?.freshness==='fresh'?'정상 합성 응답 · 저장 성공':'공식 fixture를 선택하세요.');txt('labRun',lab.last_run?`${lab.last_run.fixture_id} · ${lab.last_run.virtual_now}`:'마지막 실행 없음');txt('labState',pretty(lab));txt('labRaw',lab.last_run?pretty(FIXTURES[lab.last_run.fixture_id]):'—')}
+function setLabBusy(v){labBusy=v;for(const id of ['resetLab','runFixture','retryLab','normalSequence','baselineSequence','fixtureSelect'])$(id).disabled=v}
+async function replay(id){const f=FIXTURES[id];if(!f)return;const t=f.transport;await new Promise(r=>setTimeout(r,Math.min(t.delay_ms,t.deadline_ms)));lab=runFixture(lab,f);renderLab()}
+async function sequence(ids,reset){if(labBusy)return;setLabBusy(true);try{if(reset){lab=resetEvaluationState();renderLab()}for(const id of ids)await replay(id)}finally{setLabBusy(false)}}$('resetLab').onclick=()=>{lab=resetEvaluationState();renderLab()};$('runFixture').onclick=()=>sequence([$('fixtureSelect').value],false);$('retryLab').onclick=()=>sequence(['T04-RECOVER-D2'],false);$('normalSequence').onclick=()=>sequence(['T04-NORMAL-D1-A','T04-NORMAL-D1-B','T04-NORMAL-D2'],true);$('baselineSequence').onclick=()=>sequence(['T04-NORMAL-D1-A','T04-NORMAL-D1-B'],true);
+renderLab();loadArchive();
+</script></body></html>
